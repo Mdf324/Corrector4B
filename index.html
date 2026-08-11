@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Corrector · Community Manager</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #f0f4f9;
+            display: flex;
+            justify-content: center;
+            padding: 2rem 1rem;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        .container {
+            max-width: 1100px;
+            width: 100%;
+            background: white;
+            border-radius: 24px;
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.08);
+            padding: 2rem 2.5rem;
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            color: #0b1a2a;
+            border-bottom: 3px solid #1e2b3c;
+            padding-bottom: 0.8rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .theme-selector {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            background: #f8faff;
+            padding: 0.8rem 1.5rem;
+            border-radius: 16px;
+            border: 1px solid #e3eaf2;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .theme-selector label {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        .theme-selector input[type="radio"] {
+            width: 1.1rem;
+            height: 1.1rem;
+            accent-color: #1e2b3c;
+            cursor: pointer;
+        }
+
+        .upload-area {
+            border: 2px dashed #ccd7e6;
+            border-radius: 16px;
+            padding: 2rem 1rem;
+            text-align: center;
+            cursor: pointer;
+            transition: background 0.2s, border-color 0.2s;
+            margin-bottom: 1.5rem;
+            background: #fafcff;
+        }
+
+        .upload-area:hover {
+            background: #f4f8fe;
+            border-color: #1e2b3c;
+        }
+
+        .upload-area.dragover {
+            background: #e3ecf7;
+            border-color: #1e2b3c;
+        }
+
+        .upload-area p {
+            font-size: 1rem;
+            color: #3e5a76;
+        }
+
+        .upload-area input[type="file"] {
+            display: none;
+        }
+
+        .upload-area .file-list {
+            margin-top: 0.8rem;
+            font-size: 0.9rem;
+            color: #1f3348;
+        }
+
+        .actions {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-bottom: 2rem;
+        }
+
+        .actions button {
+            background: #1e2b3c;
+            color: white;
+            border: none;
+            padding: 0.6rem 2rem;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .actions button:hover {
+            background: #0b1a2a;
+        }
+
+        .actions button.secondary {
+            background: #dce5ef;
+            color: #1f3348;
+        }
+
+        .actions button.secondary:hover {
+            background: #c8d4e2;
+        }
+
+        .results {
+            margin-top: 1.5rem;
+            overflow-x: auto;
+        }
+
+        .results table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        .results th {
+            background: #1e2b3c;
+            color: white;
+            padding: 0.6rem 0.8rem;
+            text-align: left;
+            white-space: nowrap;
+        }
+
+        .results td {
+            padding: 0.5rem 0.8rem;
+            border-bottom: 1px solid #e9eef4;
+            vertical-align: middle;
+        }
+
+        .results tr:hover td {
+            background: #f8faff;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.1rem 0.6rem;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .badge.success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .badge.fail {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .badge.partial {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .details-btn {
+            background: none;
+            border: none;
+            color: #1e2b3c;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.8rem;
+            text-decoration: underline;
+        }
+
+        .details-btn:hover {
+            color: #0b1a2a;
+        }
+
+        .details-row {
+            display: none;
+            background: #f8faff;
+        }
+
+        .details-row td {
+            padding: 0.8rem 1.5rem;
+        }
+
+        .details-row .detail-item {
+            display: inline-block;
+            margin: 0.1rem 0.4rem;
+            padding: 0.1rem 0.5rem;
+            background: white;
+            border-radius: 12px;
+            border: 1px solid #e3eaf2;
+            font-size: 0.8rem;
+        }
+
+        .summary {
+            margin-top: 1.5rem;
+            padding: 1rem 1.5rem;
+            background: #f8faff;
+            border-radius: 16px;
+            border: 1px solid #e3eaf2;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.5rem 3rem;
+        }
+
+        .summary-item {
+            font-size: 0.95rem;
+        }
+
+        .summary-item strong {
+            color: #0b1a2a;
+        }
+
+        .download-btn {
+            background: #1e2b3c;
+            color: white;
+            border: none;
+            padding: 0.4rem 1.2rem;
+            border-radius: 30px;
+            font-weight: 500;
+            cursor: pointer;
+            font-size: 0.85rem;
+            margin-left: 1rem;
+        }
+
+        .download-btn:hover {
+            background: #0b1a2a;
+        }
+
+        .empty-msg {
+            color: #647b96;
+            font-style: italic;
+            padding: 1rem 0;
+            text-align: center;
+        }
+
+        @media (max-width: 700px) {
+            .container {
+                padding: 1rem;
+            }
+            .theme-selector {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 0.5rem;
+            }
+            .actions {
+                flex-direction: column;
+            }
+            .actions button {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📊 Corrector · Community Manager</h1>
+
+        <!-- Selector de tema -->
+        <div class="theme-selector">
+            <span style="font-weight:600; color:#0b1a2a;">Tema a corregir:</span>
+            <label><input type="radio" name="tema" value="A" checked /> Tema A</label>
+            <label><input type="radio" name="tema" value="B" /> Tema B</label>
+            <span style="font-size:0.85rem; color:#3e5a76; margin-left:auto;">
+                ⚠️ Los archivos deben tener el formato generado por la evaluación.
+            </span>
+        </div>
+
+        <!-- Área de subida -->
+        <div class="upload-area" id="dropArea">
+            <p>📂 <strong>Arrastra aquí</strong> los archivos .txt o haz clic para seleccionarlos</p>
+            <input type="file" id="fileInput" multiple accept=".txt" />
+            <div class="file-list" id="fileList"></div>
+        </div>
+
+        <!-- Botones -->
+        <div class="actions">
+            <button id="corregirBtn">✅ Corregir archivos</button>
+            <button id="limpiarBtn" class="secondary">🗑️ Limpiar todo</button>
+            <button id="descargarBtn" class="secondary" style="margin-left:auto;">📥 Descargar CSV</button>
+        </div>
+
+        <!-- Resultados -->
+        <div id="resultadosContainer">
+            <div class="empty-msg">Sube archivos y presiona "Corregir" para ver los resultados.</div>
+        </div>
+
+        <!-- Resumen global -->
+        <div id="summaryContainer" style="display:none;"></div>
+    </div>
+
+    <script>
+        // ============================================================
+        //  CLAVE DE RESPUESTAS CORRECTAS (TEMA A)
+        // ============================================================
+        const CLAVE_A = [
+            'B', // 1
+            'A', // 2
+            'B', // 3
+            'B', // 4
+            'B', // 5
+            'B', // 6
+            'A', // 7
+            'B', // 8
+            'C', // 9
+            'B', // 10
+            'A', // 11
+            'B', // 12
+            'B', // 13
+            'B', // 14
+            'B', // 15
+            'B', // 16
+            'B', // 17
+            'C', // 18
+            'B', // 19
+            'B'  // 20
+        ];
+
+        // Generar clave para el tema B: invertir orden y letras (A↔D, B↔C)
+        function generarClaveB() {
+            const invertLetra = (letra) => {
+                const map = { 'A': 'D', 'B': 'C', 'C': 'B', 'D': 'A' };
+                return map[letra] || letra;
+            };
+            return CLAVE_A.slice().reverse().map(invertLetra);
+        }
+
+        const CLAVE_B = generarClaveB();
+
+        // ============================================================
+        //  FUNCIONES AUXILIARES
+        // ============================================================
+
+        // Parsear el contenido de un archivo .txt generado por la evaluación
+        function parsearRespuestas(texto) {
+            const lineas = texto.split('\n');
+            const respuestas = {};
+            let nombre = '(sin nombre)';
+            let curso = '(sin curso)';
+            let tema = '';
+
+            for (let linea of lineas) {
+                linea = linea.trim();
+                if (linea.startsWith('Nombre:')) {
+                    nombre = linea.replace('Nombre:', '').trim() || '(sin nombre)';
+                } else if (linea.startsWith('Curso:')) {
+                    curso = linea.replace('Curso:', '').trim() || '(sin curso)';
+                } else if (linea.startsWith('Tema:')) {
+                    tema = linea.replace('Tema:', '').trim();
+                } else if (linea.match(/^Pregunta \d+:/)) {
+                    const parts = linea.split(':');
+                    if (parts.length === 2) {
+                        const num = parseInt(parts[0].replace('Pregunta', '').trim());
+                        const letra = parts[1].trim();
+                        if (!isNaN(num) && letra.length === 1) {
+                            respuestas[num] = letra;
+                        }
+                    }
+                }
+            }
+
+            const todas = [];
+            for (let i = 1; i <= 20; i++) {
+                todas.push(respuestas[i] || null);
+            }
+            return { nombre, curso, tema, respuestas: todas };
+        }
+
+        // Comparar respuestas con una clave
+        function corregir(respuestas, clave) {
+            const detalle = [];
+            for (let i = 0; i < respuestas.length; i++) {
+                const r = respuestas[i];
+                const correcta = clave[i];
+                if (r === correcta) {
+                    detalle.push({ num: i + 1, correcta: true, dada: r });
+                } else {
+                    detalle.push({ num: i + 1, correcta: false, dada: r || '—', esperada: correcta });
+                }
+            }
+            const aciertos = detalle.filter(d => d.correcta).length;
+            return { aciertos, detalle };
+        }
+
+        // ============================================================
+        //  LÓGICA DE LA INTERFAZ
+        // ============================================================
+
+        const dropArea = document.getElementById('dropArea');
+        const fileInput = document.getElementById('fileInput');
+        const fileList = document.getElementById('fileList');
+        const corregirBtn = document.getElementById('corregirBtn');
+        const limpiarBtn = document.getElementById('limpiarBtn');
+        const descargarBtn = document.getElementById('descargarBtn');
+        const resultadosContainer = document.getElementById('resultadosContainer');
+        const summaryContainer = document.getElementById('summaryContainer');
+
+        let archivos = [];
+
+        // Eventos drag & drop
+        dropArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropArea.classList.add('dragover');
+        });
+        dropArea.addEventListener('dragleave', () => {
+            dropArea.classList.remove('dragover');
+        });
+        dropArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropArea.classList.remove('dragover');
+            if (e.dataTransfer.files.length) {
+                procesarArchivos(e.dataTransfer.files);
+            }
+        });
+        dropArea.addEventListener('click', () => {
+            fileInput.click();
+        });
+        fileInput.addEventListener('change', () => {
+            if (fileInput.files.length) {
+                procesarArchivos(fileInput.files);
+                fileInput.value = '';
+            }
+        });
+
+        function procesarArchivos(files) {
+            for (let file of files) {
+                if (file.name.endsWith('.txt')) {
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        archivos.push({
+                            name: file.name,
+                            content: e.target.result
+                        });
+                        actualizarListaArchivos();
+                    };
+                    reader.readAsText(file, 'UTF-8');
+                } else {
+                    alert(`El archivo "${file.name}" no es .txt. Se omite.`);
+                }
+            }
+        }
+
+        function actualizarListaArchivos() {
+            if (archivos.length === 0) {
+                fileList.innerHTML = '';
+                return;
+            }
+            let html = `<strong>${archivos.length} archivo(s) cargado(s):</strong> `;
+            html += archivos.map(a => `<span style="background:#eef2f7; padding:0.1rem 0.6rem; border-radius:12px; margin:0.2rem;">${a.name}</span>`).join(' ');
+            fileList.innerHTML = html;
+        }
+
+        // Limpiar todo
+        limpiarBtn.addEventListener('click', () => {
+            archivos = [];
+            actualizarListaArchivos();
+            resultadosContainer.innerHTML = `<div class="empty-msg">Sube archivos y presiona "Corregir" para ver los resultados.</div>`;
+            summaryContainer.style.display = 'none';
+        });
+
+        // Corregir
+        corregirBtn.addEventListener('click', () => {
+            const tema = document.querySelector('input[name="tema"]:checked').value;
+            const clave = tema === 'A' ? CLAVE_A : CLAVE_B;
+
+            if (archivos.length === 0) {
+                alert('No hay archivos cargados.');
+                return;
+            }
+
+            const resultados = [];
+            let totalNotas = 0;
+            let totalEstudiantes = 0;
+
+            for (let archivo of archivos) {
+                const parsed = parsearRespuestas(archivo.content);
+                const { nombre, curso, respuestas } = parsed;
+                const { aciertos, detalle } = corregir(respuestas, clave);
+                const nota = aciertos * 0.5;
+                resultados.push({ nombre, curso, aciertos, nota, detalle, archivo: archivo.name });
+                totalNotas += nota;
+                totalEstudiantes++;
+            }
+
+            resultados.sort((a, b) => a.nombre.localeCompare(b.nombre));
+
+            mostrarResultados(resultados, tema);
+
+            const promedio = totalEstudiantes > 0 ? (totalNotas / totalEstudiantes).toFixed(1) : 0;
+            summaryContainer.style.display = 'block';
+            summaryContainer.innerHTML = `
+                <div class="summary">
+                    <span class="summary-item"><strong>Total alumnos:</strong> ${totalEstudiantes}</span>
+                    <span class="summary-item"><strong>Promedio de notas:</strong> ${promedio}</span>
+                    <span class="summary-item"><strong>Tema:</strong> ${tema}</span>
+                </div>
+            `;
+        });
+
+        function mostrarResultados(resultados, tema) {
+            if (resultados.length === 0) {
+                resultadosContainer.innerHTML = `<div class="empty-msg">No se encontraron resultados.</div>`;
+                return;
+            }
+
+            let html = `
+                <div class="results">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Nombre</th>
+                                <th>Curso</th>
+                                <th>Aciertos</th>
+                                <th>Nota (10)</th>
+                                <th>Detalle</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+            `;
+
+            resultados.forEach((r, idx) => {
+                const nota = r.nota;
+                let badgeClass = 'fail';
+                let badgeText = 'Suspenso';
+                if (nota >= 9) { badgeClass = 'success'; badgeText = 'Sobresaliente'; }
+                else if (nota >= 7) { badgeClass = 'success'; badgeText = 'Notable'; }
+                else if (nota >= 5) { badgeClass = 'partial'; badgeText = 'Aprobado'; }
+                else { badgeClass = 'fail'; badgeText = 'Suspenso'; }
+
+                html += `
+                    <tr>
+                        <td>${idx + 1}</td>
+                        <td><strong>${r.nombre}</strong></td>
+                        <td>${r.curso}</td>
+                        <td>${r.aciertos}/20</td>
+                        <td><span class="badge ${badgeClass}">${nota.toFixed(1)}</span></td>
+                        <td>
+                            <button class="details-btn" data-index="${idx}">Ver detalles</button>
+                        </td>
+                    </tr>
+                    <tr class="details-row" id="details-${idx}">
+                        <td colspan="6">
+                            <div style="display:flex; flex-wrap:wrap; gap:0.2rem;">
+                                ${r.detalle.map(d => {
+                                    const ok = d.correcta;
+                                    const bg = ok ? '#d4edda' : '#f8d7da';
+                                    const label = ok ? '✓' : '✗';
+                                    return `<span class="detail-item" style="background:${bg};">P${d.num}: ${d.dada || '—'} ${ok ? '' : '→ ' + d.esperada}</span>`;
+                                }).join('')}
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            html += `
+                        </tbody>
+                    </table>
+                </div>
+            `;
+
+            resultadosContainer.innerHTML = html;
+
+            document.querySelectorAll('.details-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const idx = btn.dataset.index;
+                    const row = document.getElementById(`details-${idx}`);
+                    if (row.style.display === 'table-row') {
+                        row.style.display = 'none';
+                        btn.textContent = 'Ver detalles';
+                    } else {
+                        row.style.display = 'table-row';
+                        btn.textContent = 'Ocultar detalles';
+                    }
+                });
+            });
+        }
+
+        // Descargar CSV
+        descargarBtn.addEventListener('click', () => {
+            const filas = document.querySelectorAll('.results tbody tr:not(.details-row)');
+            if (filas.length === 0) {
+                alert('No hay resultados para descargar.');
+                return;
+            }
+
+            let csv = 'Nombre,Curso,Aciertos,Nota (10)\n';
+            filas.forEach(tr => {
+                const td = tr.querySelectorAll('td');
+                if (td.length >= 5) {
+                    const nombre = td[1].textContent.trim();
+                    const curso = td[2].textContent.trim();
+                    const aciertos = td[3].textContent.trim();
+                    const nota = td[4].textContent.trim();
+                    csv += `"${nombre}","${curso}",${aciertos},${nota}\n`;
+                }
+            });
+
+            const tema = document.querySelector('input[name="tema"]:checked').value;
+            const fecha = new Date().toLocaleDateString();
+            const header = `Tema: ${tema}, Fecha: ${fecha}\n`;
+            csv = header + csv;
+
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `resultados_CM_${tema}_${new Date().toISOString().slice(0,10)}.csv`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        });
+
+        actualizarListaArchivos();
+    </script>
+
+</body>
+</html>
